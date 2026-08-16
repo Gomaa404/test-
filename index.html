@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✨</text></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow — Intelligent & Modern Task Manager</title>
+    <meta name="description" content="Organize your daily tasks, projects, and goals with TaskFlow - a sleek, responsive, feature-packed todo web application." />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons CDN for easy icon rendering -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app" class="app-layout">
+      
+      <!-- Mobile Overlay -->
+      <div id="mobile-overlay" class="mobile-overlay"></div>
+
+      <!-- SIDEBAR -->
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+          <div class="brand">
+            <div class="brand-icon">
+              <i data-lucide="check-check"></i>
+            </div>
+            <div class="brand-text">
+              <span class="brand-name">TaskFlow</span>
+              <span class="brand-badge">Pro</span>
+            </div>
+          </div>
+          <button id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Close sidebar">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <div class="sidebar-action">
+          <button id="btn-new-task-modal" class="btn btn-primary btn-block">
+            <i data-lucide="plus"></i>
+            <span>New Task</span>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-section-title">Views</div>
+          <ul class="nav-list">
+            <li class="nav-item active" data-view-filter="all">
+              <a href="#" class="nav-link">
+                <i data-lucide="inbox"></i>
+                <span class="nav-label">All Tasks</span>
+                <span class="badge" id="badge-all">0</span>
+              </a>
+            </li>
+            <li class="nav-item" data-view-filter="today">
+              <a href="#" class="nav-link">
+                <i data-lucide="sun"></i>
+                <span class="nav-label">Today</span>
+                <span class="badge badge-warning" id="badge-today">0</span>
+              </a>
+            </li>
+            <li class="nav-item" data-view-filter="upcoming">
+              <a href="#" class="nav-link">
+                <i data-lucide="calendar"></i>
+                <span class="nav-label">Upcoming</span>
+                <span class="badge" id="badge-upcoming">0</span>
+              </a>
+            </li>
+            <li class="nav-item" data-view-filter="starred">
+              <a href="#" class="nav-link">
+                <i data-lucide="star"></i>
+                <span class="nav-label">Starred</span>
+                <span class="badge badge-star" id="badge-starred">0</span>
+              </a>
+            </li>
+            <li class="nav-item" data-view-filter="completed">
+              <a href="#" class="nav-link">
+                <i data-lucide="check-circle-2"></i>
+                <span class="nav-label">Completed</span>
+                <span class="badge badge-success" id="badge-completed">0</span>
+              </a>
+            </li>
+          </ul>
+
+          <div class="nav-section-header">
+            <span class="nav-section-title">Categories</span>
+            <button id="btn-add-category-open" class="icon-btn small" title="Add Category" aria-label="Add category">
+              <i data-lucide="folder-plus"></i>
+            </button>
+          </div>
+          <ul class="nav-list" id="categories-nav-list">
+            <!-- Dynamically populated categories -->
+          </ul>
+        </nav>
+
+        <!-- Sidebar Stats Widget -->
+        <div class="sidebar-widget">
+          <div class="widget-header">
+            <span class="widget-title">Daily Goal</span>
+            <span class="widget-percentage" id="stats-percentage">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="stats-progress-fill" style="width: 0%;"></div>
+          </div>
+          <div class="widget-footer">
+            <span id="stats-tasks-summary">0 of 0 completed</span>
+            <span class="streak-badge" title="Active Streak">🔥 <span id="stats-streak-count">1</span></span>
+          </div>
+        </div>
+
+        <!-- Sidebar Footer & Settings Controls -->
+        <div class="sidebar-footer">
+          <button id="theme-toggle-btn" class="icon-btn" title="Toggle Theme" aria-label="Toggle Theme">
+            <i data-lucide="moon" id="theme-icon"></i>
+          </button>
+          <button id="sound-toggle-btn" class="icon-btn active-state" title="Toggle Sound FX" aria-label="Toggle Sound">
+            <i data-lucide="volume-2" id="sound-icon"></i>
+          </button>
+          <div class="user-pill">
+            <div class="avatar">G</div>
+            <span class="username">My Space</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT AREA -->
+      <main class="main-content">
+        <!-- Main Top Navigation / Search Header -->
+        <header class="main-header">
+          <div class="header-left">
+            <button id="sidebar-toggle-btn" class="icon-btn mobile-only" aria-label="Open navigation menu">
+              <i data-lucide="menu"></i>
+            </button>
+            <div class="search-box">
+              <i data-lucide="search" class="search-icon"></i>
+              <input type="text" id="search-input" placeholder="Search tasks, notes, subtasks..." autocomplete="off" />
+              <kbd class="kbd-shortcut">⌘K</kbd>
+            </div>
+          </div>
+
+          <div class="header-right">
+            <div class="filter-controls">
+              <select id="filter-priority" class="select-input" aria-label="Filter by priority">
+                <option value="all">All Priorities</option>
+                <option value="urgent">🔥 Urgent</option>
+                <option value="high">🔴 High</option>
+                <option value="medium">🟡 Medium</option>
+                <option value="low">🟢 Low</option>
+              </select>
+
+              <select id="sort-by" class="select-input" aria-label="Sort tasks by">
+                <option value="dueDate-asc">Sort: Due Date (Earliest)</option>
+                <option value="dueDate-desc">Sort: Due Date (Latest)</option>
+                <option value="priority-desc">Sort: Priority (Highest)</option>
+                <option value="title-asc">Sort: Title (A-Z)</option>
+                <option value="createdAt-desc">Sort: Recently Added</option>
+              </select>
+            </div>
+
+            <div class="header-actions">
+              <button id="btn-export" class="btn btn-secondary" title="Export Tasks to JSON">
+                <i data-lucide="download"></i>
+                <span class="desktop-only">Export</span>
+              </button>
+              <label for="import-file-input" class="btn btn-secondary cursor-pointer" title="Import Tasks from JSON">
+                <i data-lucide="upload"></i>
+                <span class="desktop-only">Import</span>
+                <input type="file" id="import-file-input" accept=".json" class="hidden-file-input" />
+              </label>
+              <button id="btn-more-menu" class="icon-btn" title="More options" aria-label="More options">
+                <i data-lucide="more-vertical"></i>
+              </button>
+              <div id="more-dropdown" class="dropdown-menu">
+                <button id="btn-clear-completed" class="dropdown-item">
+                  <i data-lucide="trash-2"></i>
+                  Clear Completed Tasks
+                </button>
+                <button id="btn-reset-demo" class="dropdown-item text-danger">
+                  <i data-lucide="rotate-ccw"></i>
+                  Reset Demo Tasks
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Dynamic Greeting & Overview Header -->
+        <section class="dashboard-banner">
+          <div class="banner-text">
+            <h1 id="greeting-heading">Good day 👋</h1>
+            <p id="greeting-subtext">You have 0 tasks pending for today.</p>
+          </div>
+          <div class="banner-date">
+            <span class="current-day" id="display-day-name">Monday</span>
+            <span class="current-full-date" id="display-full-date">August 10, 2026</span>
+          </div>
+        </section>
+
+        <!-- Quick Task Creation Input Bar -->
+        <section class="quick-add-section">
+          <form id="quick-add-form" class="quick-add-card">
+            <div class="input-row">
+              <span class="quick-add-plus"><i data-lucide="plus-circle"></i></span>
+              <input type="text" id="quick-title" placeholder="Add a new task... (Press Enter to save)" required autocomplete="off" />
+              
+              <div class="quick-options">
+                <select id="quick-category" class="select-pill" title="Category" aria-label="Category">
+                  <!-- Category options rendered dynamically -->
+                </select>
+
+                <select id="quick-priority" class="select-pill priority-pill" title="Priority" aria-label="Priority">
+                  <option value="low">🟢 Low</option>
+                  <option value="medium" selected>🟡 Medium</option>
+                  <option value="high">🔴 High</option>
+                  <option value="urgent">🔥 Urgent</option>
+                </select>
+
+                <input type="date" id="quick-date" class="date-pill" title="Due Date" aria-label="Due Date" />
+
+                <button type="submit" class="btn btn-primary btn-sm">
+                  <span>Add Task</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- Filter Tags Bar (Selected filter / Category pills) -->
+        <div class="filter-pills-bar" id="category-pills-bar">
+          <!-- Dynamically populated category pills -->
+        </div>
+
+        <!-- Task List Area -->
+        <section class="task-list-section">
+          <div id="task-list" class="task-list">
+            <!-- Dynamically populated task cards -->
+          </div>
+
+          <!-- Empty State -->
+          <div id="empty-state" class="empty-state hidden">
+            <div class="empty-illustration">
+              <i data-lucide="sparkles"></i>
+            </div>
+            <h3 class="empty-title" id="empty-title">All caught up!</h3>
+            <p class="empty-description" id="empty-description">There are no tasks matching your selected filter. Enjoy your day!</p>
+            <button id="empty-action-btn" class="btn btn-primary margin-top-md">
+              <i data-lucide="plus"></i>
+              <span>Create Task</span>
+            </button>
+          </div>
+        </section>
+      </main>
+
+    </div>
+
+    <!-- TASK MODAL (Create & Edit Detailed Tasks) -->
+    <div id="task-modal" class="modal-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="modal-title">Create New Task</h2>
+          <button class="icon-btn modal-close-btn" id="modal-close" aria-label="Close modal">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <form id="task-modal-form" class="modal-body">
+          <input type="hidden" id="modal-task-id" value="" />
+
+          <div class="form-group">
+            <label for="modal-input-title" class="form-label">Task Title *</label>
+            <input type="text" id="modal-input-title" class="form-control" placeholder="What needs to be done?" required />
+          </div>
+
+          <div class="form-group">
+            <label for="modal-input-desc" class="form-label">Notes & Description</label>
+            <textarea id="modal-input-desc" class="form-control" rows="3" placeholder="Add additional details, links, or notes..."></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="modal-select-category" class="form-label">Category</label>
+              <select id="modal-select-category" class="form-control">
+                <!-- Dynamically populated -->
+              </select>
+            </div>
+
+            <div class="form-group flex-1">
+              <label for="modal-select-priority" class="form-label">Priority</label>
+              <select id="modal-select-priority" class="form-control">
+                <option value="low">🟢 Low</option>
+                <option value="medium" selected>🟡 Medium</option>
+                <option value="high">🔴 High</option>
+                <option value="urgent">🔥 Urgent</option>
+              </select>
+            </div>
+
+            <div class="form-group flex-1">
+              <label for="modal-input-date" class="form-label">Due Date</label>
+              <input type="date" id="modal-input-date" class="form-control" />
+            </div>
+          </div>
+
+          <!-- Subtasks Section inside Modal -->
+          <div class="form-group margin-top-md">
+            <div class="subtasks-header">
+              <label class="form-label">Checklist / Subtasks</label>
+              <span class="subtasks-count-pill" id="modal-subtasks-count">0 items</span>
+            </div>
+
+            <div class="subtask-add-row">
+              <input type="text" id="modal-subtask-input" class="form-control" placeholder="Add a subtask step..." />
+              <button type="button" id="btn-add-modal-subtask" class="btn btn-secondary">
+                <i data-lucide="plus"></i> Add
+              </button>
+            </div>
+
+            <ul id="modal-subtasks-list" class="modal-subtasks-list">
+              <!-- Dynamically populated subtask items -->
+            </ul>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost modal-close-btn">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- CATEGORY MODAL -->
+    <div id="category-modal" class="modal-overlay hidden">
+      <div class="modal-card small-modal">
+        <div class="modal-header">
+          <h2>Create Category</h2>
+          <button class="icon-btn category-modal-close" aria-label="Close modal">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <form id="category-modal-form" class="modal-body">
+          <div class="form-group">
+            <label for="cat-name-input" class="form-label">Category Name</label>
+            <input type="text" id="cat-name-input" class="form-control" placeholder="e.g. Finances, Fitness..." required />
+          </div>
+          <div class="form-group">
+            <label for="cat-color-input" class="form-label">Theme Color</label>
+            <input type="color" id="cat-color-input" class="form-control color-picker-input" value="#6366f1" />
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-ghost category-modal-close">Cancel</button>
+            <button type="submit" class="btn btn-primary">Create Category</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
